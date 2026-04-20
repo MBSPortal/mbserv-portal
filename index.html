@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBS Project Portal v6</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap');
+
+
+:root {
+  --purple:      #5F497A;
+  --purple-dk:   #4a3860;
+  --purple-lt:   #7a6195;
+  --purple-faint:#f0ecf6;
+  --purple-mid:  #e0d8ec;
+  --white:       #ffffff;
+  --g100:        #f7f7f8;
+  --g200:        #eeeff1;
+  --g300:        #dddee2;
+  --g400:        #b8bac2;
+  --g600:        #6b6e7a;
+  --g900:        #1a1b1e;
+  --green:       #2d7a4f;
+  --green-bg:    #e8f5ee;
+  --amber:       #b85c00;
+  --amber-bg:    #fff3e0;
+  --red:         #b91c1c;
+  --red-bg:      #fef2f2;
+  --font:        -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  --mono:        'Consolas', 'Courier New', monospace;
+  --r:           10px;
+  --rs:          6px;
+  --sh:          0 1px 3px rgba(0,0,0,.08);
+  --sh-lg:       0 8px 32px rgba(0,0,0,.14);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--font); background: var(--g100); color: var(--g900); font-size: 14px; }
+
+/* ── LOGIN ── */
+#login-screen {
+  position: fixed; inset: 0; z-index: 999;
+  background: linear-gradient(135deg, var(--purple-dk) 0%, var(--purple) 55%, var(--purple-lt) 100%);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.lcard {
+  background: var(--white); border-radius: 16px; padding: 36px 40px;
+  width: 100%; max-width: 580px; box-shadow: var(--sh-lg);
+}
+.llogo { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+.lmark {
+  width: 46px; height: 46px; background: var(--purple); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.lmark svg { width: 26px; height: 26px; }
+.ltitle h1 { font-size: 18px; font-weight: 600; color: var(--purple); }
+.ltitle p  { font-size: 11px; color: var(--g600); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+.lcard h2  { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.lcard > p { font-size: 12px; color: var(--g600); margin-bottom: 20px; }
+.pgrid {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; margin-bottom: 18px;
+}
+.pbtn {
+  background: var(--g100); border: 2px solid var(--g200); border-radius: var(--r);
+  padding: 12px 6px 10px; cursor: pointer; text-align: center; transition: all .12s; position: relative;
+}
+.pbtn:hover  { border-color: var(--purple-lt); background: var(--purple-faint); }
+.pbtn.sel    { border-color: var(--purple);    background: var(--purple-faint); }
+.pav {
+  width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 13px; color: var(--white);
+}
+.pname { font-size: 12px; font-weight: 500; }
+.pdot {
+  position: absolute; top: 6px; right: 6px; width: 7px; height: 7px;
+  border-radius: 50%; background: var(--purple); opacity: 0; transition: opacity .12s;
+}
+.pbtn.sel .pdot { opacity: 1; }
+.lbtn {
+  width: 100%; padding: 12px; background: var(--purple); color: var(--white);
+  border: none; border-radius: var(--r); font-family: var(--font); font-size: 14px;
+  font-weight: 500; cursor: pointer; transition: background .12s; opacity: .4; pointer-events: none;
+}
+.lbtn.ready  { opacity: 1; pointer-events: all; }
+.lbtn.ready:hover { background: var(--purple-dk); }
+.lfooter { margin-top: 14px; text-align: center; font-size: 11px; color: var(--g400); }
+
+/* ── APP SHELL ── */
+#app { display: none; height: 100vh; flex-direction: column; }
+#app.on { display: flex; }
+
+.topbar {
+  height: 52px; background: var(--purple); flex-shrink: 0;
+  display: flex; align-items: center; padding: 0 18px; gap: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+.tlogo { display: flex; align-items: center; gap: 10px; color: var(--white); font-size: 14px; font-weight: 600; flex-shrink: 0; }
+.tmark { width: 28px; height: 28px; background: rgba(255,255,255,.18); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.tmark svg { width: 17px; height: 17px; }
+.tsp { flex: 1; }
+.tuser { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.85); font-size: 12px; }
+.tav { width: 27px; height: 27px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: var(--white); }
+.swbtn {
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+  color: rgba(255,255,255,.8); border-radius: 5px; padding: 4px 10px; font-size: 11px;
+  font-family: var(--font); cursor: pointer; transition: background .12s; margin-left: 6px;
+}
+.swbtn:hover { background: rgba(255,255,255,.22); }
+
+.shell { display: flex; flex: 1; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 210px; background: var(--white); border-right: 1px solid var(--g200);
+  display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto;
+}
+.ssec { padding: 14px 10px 6px; }
+.slbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--g400); padding: 0 8px; margin-bottom: 3px; }
+.ni {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+  border-radius: var(--rs); cursor: pointer; color: var(--g600); font-size: 13px;
+  transition: all .1s; border: none; background: none; width: 100%; text-align: left;
+}
+.ni:hover   { background: var(--purple-faint); color: var(--purple); }
+.ni.active  { background: var(--purple-faint); color: var(--purple); font-weight: 500; }
+.ni svg     { flex-shrink: 0; opacity: .75; }
+.ni.active svg { opacity: 1; }
+.nbadge { margin-left: auto; background: var(--red-bg); color: var(--red); font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 10px; }
+.ssp { flex: 1; }
+.sfoot { padding: 12px 14px; border-top: 1px solid var(--g200); font-size: 11px; color: var(--g400); line-height: 1.6; }
+
+/* ── MAIN ── */
+.main { flex: 1; overflow-y: auto; }
+.view { display: none; padding: 22px; max-width: 1160px; }
+.view.on { display: block; }
+
+.ph { margin-bottom: 18px; }
+.ph h2 { font-size: 19px; font-weight: 600; }
+.ph p  { font-size: 13px; color: var(--g600); margin-top: 3px; }
+
+/* ── STAT GRID ── */
+.sgrid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 14px; }
+.scard { background: var(--white); border-radius: var(--r); border: 1px solid var(--g200); padding: 15px 16px; box-shadow: var(--sh); }
+.slb  { font-size: 11px; color: var(--g600); text-transform: uppercase; letter-spacing: .05em; font-weight: 500; }
+.sval { font-size: 25px; font-weight: 600; color: var(--purple); margin: 3px 0 2px; font-variant-numeric: tabular-nums; }
+.ssub { font-size: 11px; color: var(--g400); }
+
+/* ── CARD ── */
+.card { background: var(--white); border-radius: var(--r); border: 1px solid var(--g200); box-shadow: var(--sh); overflow: hidden; margin-bottom: 14px; }
+.ch   { padding: 13px 16px; border-bottom: 1px solid var(--g200); display: flex; align-items: center; justify-content: space-between; }
+.ch h3 { font-size: 13px; font-weight: 600; }
+.cb   { padding: 14px 16px; }
+
+/* ── TABLE ── */
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--g600); padding: 9px 13px; text-align: left; background: var(--g100); border-bottom: 1px solid var(--g200); }
+td { padding: 10px 13px; border-bottom: 1px solid var(--g200); font-size: 13px; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--purple-faint); }
+
+/* ── FORM ── */
+.frow  { display: flex; gap: 11px; margin-bottom: 12px; flex-wrap: wrap; }
+.fg    { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 130px; }
+.fg label { font-size: 11px; font-weight: 500; color: var(--g600); text-transform: uppercase; letter-spacing: .05em; }
+.fg input, .fg select, .fg textarea {
+  padding: 8px 10px; border: 1px solid var(--g300); border-radius: var(--rs);
+  font-family: var(--font); font-size: 13px; color: var(--g900); background: var(--white);
+  transition: border-color .1s; outline: none;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus {
+  border-color: var(--purple); box-shadow: 0 0 0 3px rgba(95,73,122,.1);
+}
+
+/* ── BUTTONS ── */
+.btn  { display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: var(--rs); font-family: var(--font); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .1s; border: none; }
+.btn-p { background: var(--purple); color: var(--white); }
+.btn-p:hover { background: var(--purple-dk); }
+.btn-s { background: var(--g200); color: var(--g900); }
+.btn-s:hover { background: var(--g300); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* ── MISC ── */
+.rag    { display: inline-block; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.rag-g  { background: var(--green-bg);  color: var(--green);  }
+.rag-a  { background: var(--amber-bg);  color: var(--amber);  }
+.rag-r  { background: var(--red-bg);    color: var(--red);    }
+.pw     { background: var(--g200); border-radius: 4px; height: 6px; overflow: hidden; }
+.pb     { height: 100%; border-radius: 4px; background: var(--purple); }
+.al     { display: flex; align-items: flex-start; gap: 11px; padding: 12px 0; border-bottom: 1px solid var(--g200); }
+.al:last-child { border-bottom: none; }
+.adot   { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.adot.r { background: var(--red); }
+.adot.a { background: #f59e0b; }
+.atxt p { font-size: 13px; }
+.atxt span { font-size: 11px; color: var(--g600); }
+.pc-card { background: var(--white); border: 1px solid var(--g200); border-radius: var(--rs); padding: 11px 13px; margin-bottom: 7px; box-shadow: var(--sh); }
+.pc-card .pc-cl { font-size: 12px; font-weight: 600; }
+.pc-card .pc-dc { font-size: 11px; color: var(--g600); margin-top: 2px; }
+.pc-card .pc-fe { font-size: 12px; color: var(--purple); font-weight: 500; margin-top: 5px; }
+.pipe-cols { display: flex; gap: 11px; overflow-x: auto; padding-bottom: 4px; }
+.pipe-col  { min-width: 210px; flex: 1; }
+.pipe-hd   { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--g600); padding-bottom: 9px; border-bottom: 2px solid var(--g300); margin-bottom: 9px; }
+.tip { background: var(--purple-faint); border: 1px solid var(--purple-mid); border-radius: var(--r); padding: 13px 16px; font-size: 12px; color: var(--purple-dk); line-height: 1.6; }
+.ok  { font-size: 12px; color: var(--green); display: none; align-self: center; margin-left: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ LOGIN ═══════════════════════════ -->
+<div id="login-screen">
+  <div class="lcard">
+    <div class="llogo">
+      <div class="lmark">
+        <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="13" cy="13" rx="12" ry="12" stroke="white" stroke-width="1.8"/>
+          <path d="M7 19 L7 8 L13 8 C16.2 8 18 9.8 18 12.5 C18 15.2 16.2 17 13 17 L11 17 L11 19 Z" fill="white"/>
+          <rect x="11" y="8" width="1.8" height="9" fill="#5F497A"/>
+        </svg>
+      </div>
+      <div class="ltitle">
+        <h1>Mulholland Building Services</h1>
+        <p>Chartered Building Services Engineers</p>
+      </div>
+    </div>
+    <h2>MBS Project Portal</h2>
+    <p>Select your name to continue.</p>
+    <div class="pgrid" id="pgrid"></div>
+    <button class="lbtn" id="lbtn" onclick="doLogin()">Continue to Portal</button>
+    <div class="lfooter">MBS Portal v6 &nbsp;·&nbsp; Internal use only &nbsp;·&nbsp; www.mbserv.co.uk</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ APP ═══════════════════════════ -->
+<div id="app">
+  <div class="topbar">
+    <div class="tlogo">
+      <div class="tmark">
+        <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="13" cy="13" rx="12" ry="12" stroke="white" stroke-width="1.8"/>
+          <path d="M7 19 L7 8 L13 8 C16.2 8 18 9.8 18 12.5 C18 15.2 16.2 17 13 17 L11 17 L11 19 Z" fill="white"/>
+          <rect x="11" y="8" width="1.8" height="9" fill="#5F497A"/>
+        </svg>
+      </div>
+      MBS Portal v6
+    </div>
+    <div class="tsp"></div>
+    <div class="tuser">
+      <div class="tav" id="tav"></div>
+      <span id="tname"></span>
+    </div>
+    <button class="swbtn" onclick="showLogin()">Switch user</button>
+  </div>
+
+  <div class="shell">
+    <!-- SIDEBAR — static HTML, JS shows/hides elevated sections -->
+    <nav class="sidebar">
+      <div class="ssec">
+        <div class="slbl">Overview</div>
+        <button class="ni active" onclick="nav('dashboard',this)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+          Dashboard
+        </button>
+        <button class="ni" onclick="nav('log',this)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v3.5l2.5 1.5" stroke-linecap="round"/></svg>
+          Log Time
+        </button>
+        <button class="ni" onclick="nav('myhours',this)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 2a5 5 0 110 10A5 5 0 018 3zm.75 2.5h-1.5v3.5l3 1.8.75-1.25L8.75 8V5.5z"/></svg>
+          My Hours
+        </button>
+      </div>
+      <div class="ssec">
+        <div class="slbl">Projects</div>
+        <button class="ni" onclick="nav('projects',this)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="2" rx="1"/><rect x="1" y="7" width="10" height="2" rx="1"/><rect x="1" y="11" width="12" height="2" rx="1"/></svg>
+          Projects
+        </button>
+        <button class="ni" id="ni-pipeline" onclick="nav('pipeline',this)" style="display:none">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h3v12H2zM6.5 5h3v9h-3zM11 8h3v6h-3z"/></svg>
+          Pipeline
+        </button>
+      </div>
+      <div class="ssec" id="ssec-director" style="display:none">
+        <div class="slbl">Director</div>
+        <button class="ni" onclick="nav('people',this)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+          People
+        </button>
+        <button class="ni" onclick="nav('alerts',this)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l6 11H2L8 2z" stroke-linejoin="round"/><path d="M8 7v3M8 11.5v.5" stroke-linecap="round"/></svg>
+          Alerts
+          <span class="nbadge" id="abadge" style="display:none">0</span>
+        </button>
+      </div>
+      <div class="ssec" id="ssec-create" style="display:none">
+        <div class="slbl">Create</div>
+        <button class="ni" onclick="nav('enquiry',this)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 1.5H4a1 1 0 00-1 1v11a1 1 0 001 1h8a1 1 0 001-1V5.5L9 1.5z"/><path d="M9 1.5v4h4"/></svg>
+          New Enquiry
+        </button>
+        <button class="ni" onclick="nav('proposal',this)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5 6h6M5 8.5h6M5 11h4" stroke-linecap="round"/></svg>
+          Fee Proposal
+        </button>
+        <button class="ni" onclick="nav('report',this)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5 5.5h6M5 8h6M5 10.5h3.5" stroke-linecap="round"/></svg>
+          Project Report
+        </button>
+      </div>
+      <div class="ssp"></div>
+      <div class="sfoot">www.mbserv.co.uk<br>01257 868008<br>bevis@mbserv.co.uk</div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div class="view on" id="view-dashboard">
+        <div class="ph"><h2 id="greeting">Good morning</h2><p id="gdate"></p></div>
+        <div class="sgrid" id="sgrid">
+          <div class="scard"><div class="slb">Active Projects</div><div class="sval" id="s-proj">12</div><div class="ssub">In progress</div></div>
+          <div class="scard"><div class="slb">Hours This Week</div><div class="sval" id="s-hrs">0.0</div><div class="ssub">My logged hours</div></div>
+          <div class="scard" id="sc-risk" style="display:none"><div class="slb">Fee at Risk</div><div class="sval" id="s-risk">0</div><div class="ssub">Projects ≥90% budget</div></div>
+          <div class="scard" id="sc-miss" style="display:none"><div class="slb">Missing Timesheets</div><div class="sval" id="s-miss">0</div><div class="ssub">Staff with 0 hrs</div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Recent Activity</h3></div>
+          <table><thead><tr><th>Date</th><th>Person</th><th>Project</th><th>Activity</th><th>Hrs</th></tr></thead>
+          <tbody id="act-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- LOG TIME -->
+      <div class="view" id="view-log">
+        <div class="ph"><h2>Log Time</h2><p>Record hours against a project</p></div>
+        <div class="card">
+          <div class="ch"><h3>New Entry</h3></div>
+          <div class="cb">
+            <div class="frow">
+              <div class="fg"><label>Date</label><input type="date" id="lt-date"></div>
+              <div class="fg" id="lt-person-wrap"><label>Person</label><select id="lt-person"></select></div>
+            </div>
+            <div class="frow">
+              <div class="fg" style="flex:2"><label>Project</label><select id="lt-proj"></select></div>
+              <div class="fg"><label>Hours</label><input type="number" id="lt-hrs" min=".25" max="24" step=".25" placeholder="0.00"></div>
+            </div>
+            <div class="frow">
+              <div class="fg" style="flex:2"><label>Activity</label><select id="lt-act"></select></div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Notes</label><input type="text" id="lt-notes" placeholder="Brief description"></div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;margin-top:4px">
+              <button class="btn btn-p" onclick="saveEntry()">Save Entry</button>
+              <span class="ok" id="lt-ok">✓ Saved</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>This Week</h3><button class="btn btn-s btn-sm" onclick="exportCSV()">Export CSV</button></div>
+          <table><thead><tr><th>Date</th><th>Person</th><th>Project</th><th>Activity</th><th>Hrs</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="log-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- MY HOURS -->
+      <div class="view" id="view-myhours">
+        <div class="ph"><h2>My Hours</h2><p id="mh-sub"></p></div>
+        <div class="sgrid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="scard"><div class="slb">Total This Week</div><div class="sval" id="mh-tot">0.0</div><div class="ssub">hours</div></div>
+          <div class="scard"><div class="slb">Chargeable</div><div class="sval" id="mh-ch">0.0</div><div class="ssub">hours on projects</div></div>
+          <div class="scard"><div class="slb">Value Generated</div><div class="sval" id="mh-val">£0</div><div class="ssub">at your rate</div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Breakdown</h3></div>
+          <table><thead><tr><th>Project</th><th>Activity</th><th>Hrs</th><th>Value</th><th>Notes</th></tr></thead>
+          <tbody id="mh-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="view" id="view-projects">
+        <div class="ph"><h2>Projects</h2><p>Active projects</p></div>
+        <div class="card" id="proj-add-card" style="display:none">
+          <div class="ch"><h3>Add Project</h3></div>
+          <div class="cb">
+            <div class="frow">
+              <div class="fg"><label>Project Ref</label><input type="text" id="ap-ref" placeholder="e.g. 3300"></div>
+              <div class="fg" style="flex:2"><label>Project Name</label><input type="text" id="ap-name" placeholder="e.g. Aintree — New Weighing Room"></div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Client</label><input type="text" id="ap-client" placeholder="e.g. Jockey Club"></div>
+              <div class="fg"><label>Fee Budget (£)</label><input type="number" id="ap-budget" placeholder="0"></div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;margin-top:4px">
+              <button class="btn btn-p" onclick="addProject()">Add Project</button>
+              <button class="btn btn-s" onclick="toggleAddProject(false)">Cancel</button>
+              <span class="ok" id="ap-ok">&#10003; Project added</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch">
+            <h3>Active Projects</h3>
+            <button class="btn btn-p btn-sm" id="proj-add-btn" style="display:none" onclick="toggleAddProject(true)">+ Add Project</button>
+          </div>
+          <table><thead id="proj-thead"></thead><tbody id="proj-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- PIPELINE -->
+      <div class="view" id="view-pipeline">
+        <div class="ph"><h2>BD Pipeline</h2><p>Enquiry and opportunity tracking</p></div>
+        <div class="card">
+          <div class="ch"><h3>Add Opportunity</h3></div>
+          <div class="cb">
+            <div class="frow">
+              <div class="fg"><label>Client</label><input type="text" id="pip-cl" placeholder="Client name"></div>
+              <div class="fg"><label>Description</label><input type="text" id="pip-dc" placeholder="Brief scope"></div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Stage</label>
+                <select id="pip-st"><option>Enquiry</option><option>Proposal Sent</option><option>Shortlisted</option><option>Awarded</option></select>
+              </div>
+              <div class="fg"><label>Est. Fee (£)</label><input type="number" id="pip-fe" placeholder="0"></div>
+            </div>
+            <button class="btn btn-p btn-sm" onclick="addPip()">Add to Pipeline</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Current Pipeline</h3></div>
+          <div class="cb"><div class="pipe-cols" id="pipe-cols"></div></div>
+        </div>
+      </div>
+
+      <!-- PEOPLE -->
+      <div class="view" id="view-people">
+        <div class="ph"><h2>People</h2><p>Team timesheet status and value tracker</p></div>
+        <div class="card">
+          <table><thead><tr><th>Name</th><th>Role</th><th>Rate</th><th>Hrs This Week</th><th>Value</th><th>Status</th></tr></thead>
+          <tbody id="ppl-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ALERTS -->
+      <div class="view" id="view-alerts">
+        <div class="ph"><h2>Alerts</h2><p>Missing timesheets and budget warnings</p></div>
+        <div class="card">
+          <div class="ch"><h3>Active Alerts</h3></div>
+          <div class="cb" id="alerts-cb"></div>
+        </div>
+      </div>
+
+      <!-- NEW ENQUIRY -->
+      <div class="view" id="view-enquiry">
+        <div class="ph"><h2>New Enquiry</h2><p>Capture enquiry details and add to pipeline. Then open Claude and run Skill 02 to set up the project folder.</p></div>
+        <div class="card">
+          <div class="ch"><h3>Enquiry Details</h3></div>
+          <div class="cb">
+            <div class="frow">
+              <div class="fg"><label>Client Name</label><input type="text" id="enq-cl" placeholder="e.g. Jockey Club Racecourses"></div>
+              <div class="fg"><label>Contact Name</label><input type="text" id="enq-cn" placeholder="e.g. John Smith"></div>
+            </div>
+            <div class="frow">
+              <div class="fg" style="flex:2"><label>Project / Site Name</label><input type="text" id="enq-pn" placeholder="e.g. Uttoxeter Racecourse — Weighing Room Refurbishment"></div>
+              <div class="fg"><label>Project Number</label><input type="text" id="enq-ref" placeholder="e.g. 3300"></div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Sector</label>
+                <select id="enq-sec"><option>Healthcare</option><option>Education</option><option>Commercial</option><option>Industrial / Data Centre</option><option>Residential</option><option>Leisure / Hospitality</option><option>Other</option></select>
+              </div>
+              <div class="fg"><label>Disciplines</label>
+                <select id="enq-disc"><option>Full MEP</option><option>Mechanical only</option><option>Electrical only</option><option>Public Health only</option><option>MEP + EV Infrastructure</option><option>EV Infrastructure only (PAS 1899)</option></select>
+              </div>
+              <div class="fg"><label>RIBA Stage</label>
+                <select id="enq-riba"><option>Stage 0</option><option>Stage 1</option><option>Stage 2</option><option>Stage 3</option><option>Stage 4</option><option>Stage 5</option></select>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Brief / Scope Summary</label>
+                <textarea id="enq-brief" rows="4" placeholder="Project scope, key requirements, constraints, programme..."></textarea>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Enquiry Source</label>
+                <select id="enq-src"><option>Existing Client</option><option>Referral</option><option>AMES Network</option><option>Cold Enquiry</option><option>Framework</option><option>Repeat Client</option></select>
+              </div>
+              <div class="fg"><label>Est. Fee (£)</label><input type="number" id="enq-fee" placeholder="0"></div>
+              <div class="fg"><label>Probability (%)</label><input type="number" id="enq-prob" min="0" max="100" placeholder="50"></div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+              <button class="btn btn-p" onclick="saveEnquiry()">Save &amp; Add to Pipeline</button>
+              <span class="ok" id="enq-ok">✓ Saved and added to pipeline</span>
+            </div>
+          </div>
+        </div>
+        <div class="tip" style="margin-bottom:14px">
+          <strong>Next step:</strong> Open Claude and run <strong>Skill 02 — Project Setup</strong> to create the standard folder structure and initial Information Required Schedule.
+        </div>
+      </div>
+
+      <!-- FEE PROPOSAL -->
+      <div class="view" id="view-proposal">
+        <div class="ph"><h2>Fee Proposal</h2><p>Fill in the details below, copy the brief, then paste into a new Claude conversation. Skill 01 produces the branded document.</p></div>
+        <div class="card">
+          <div class="ch"><h3>Proposal Details</h3></div>
+          <div class="cb">
+            <div class="frow">
+              <div class="fg"><label>Client Name</label><input type="text" id="pr-cl" placeholder="e.g. MCL Developments Ltd"></div>
+              <div class="fg"><label>Addressed To</label><input type="text" id="pr-to" placeholder="e.g. Mr J. Brown"></div>
+            </div>
+            <div class="frow">
+              <div class="fg" style="flex:2"><label>Project Name</label><input type="text" id="pr-pn" placeholder="e.g. Angel Gate, London — Phase 2"></div>
+              <div class="fg"><label>Proposal Ref</label><input type="text" id="pr-ref" placeholder="e.g. MBS-3278-FP-001"></div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Disciplines</label>
+                <select id="pr-disc"><option>Full MEP</option><option>Mechanical only</option><option>Electrical only</option><option>Public Health only</option><option>MEP + EV Infrastructure (PAS 1899)</option><option>EV Infrastructure only (PAS 1899)</option><option>Healthcare Electrical (HTM 06-01)</option></select>
+              </div>
+              <div class="fg"><label>RIBA Stages</label>
+                <select id="pr-stages"><option>Stages 2–4</option><option>Stages 3–4</option><option>Stage 4 only</option><option>Stages 2–5</option><option>Full service (0–6)</option><option>To be confirmed</option></select>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Lump Sum Fee (£)</label><input type="number" id="pr-fee" placeholder="0"></div>
+              <div class="fg"><label>Lead Director</label>
+                <select id="pr-dir"><option value="bevis">Bevis Mulholland</option><option value="paul">Paul Corbett</option></select>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Scope Notes</label>
+                <textarea id="pr-scope" rows="3" placeholder="Key inclusions, exclusions, assumptions, special conditions..."></textarea>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+              <button class="btn btn-p" onclick="copyProposal()">Copy Brief to Clipboard</button>
+              <span class="ok" id="pr-ok">✓ Copied — paste into Claude</span>
+            </div>
+          </div>
+        </div>
+        <div class="tip" style="margin-bottom:14px">
+          <strong>Next step:</strong> Click Copy, open a new Claude conversation, paste. Claude runs <strong>Skill 01 — Proposal &amp; Fee</strong> and produces the branded fee proposal document.
+        </div>
+      </div>
+
+      <!-- PROJECT REPORT -->
+      <div class="view" id="view-report">
+        <div class="ph"><h2>Project Report</h2><p>Fill in the details below, copy the brief, then paste into a new Claude conversation. Skill 03 produces the formatted report.</p></div>
+        <div class="card">
+          <div class="ch"><h3>Report Details</h3></div>
+          <div class="cb">
+            <div class="frow">
+              <div class="fg" style="flex:2"><label>Project</label><select id="rp-proj"></select></div>
+              <div class="fg"><label>Report Type</label>
+                <select id="rp-type"><option>Weekly Progress Report</option><option>Monthly Progress Report</option><option>Stage Completion Report</option></select>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Period From</label><input type="date" id="rp-from"></div>
+              <div class="fg"><label>Period To</label><input type="date" id="rp-to"></div>
+              <div class="fg"><label>Author</label>
+                <select id="rp-auth"><option value="bevis">Bevis Mulholland</option><option value="paul">Paul Corbett</option><option value="danielle">Danielle</option><option value="charlotte">Charlotte</option><option value="korben">Korben</option></select>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Work Completed This Period</label>
+                <textarea id="rp-done" rows="3" placeholder="e.g. Issued electrical distribution schematic Rev P1. Attended design team meeting..."></textarea>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Outstanding / Next Actions</label>
+                <textarea id="rp-next" rows="3" placeholder="e.g. Lighting design to commence w/c 28 April. Awaiting structural floor loadings..."></textarea>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Information Required from Client</label>
+                <textarea id="rp-info" rows="2" placeholder="e.g. Confirmed room data sheets. Final equipment schedule..."></textarea>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+              <button class="btn btn-p" onclick="copyReport()">Copy Brief to Clipboard</button>
+              <span class="ok" id="rp-ok">✓ Copied — paste into Claude</span>
+            </div>
+          </div>
+        </div>
+        <div class="tip" style="margin-bottom:14px">
+          <strong>Next step:</strong> Click Copy, open a new Claude conversation, paste. Claude runs <strong>Skill 03 — Project Reporting</strong> and produces the formatted client report.
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const PEOPLE = [
+  { id:'bevis',     name:'Bevis Mulholland', ini:'BM', role:'Director',   rate:140, col:'#5F497A', elevated:true  },
+  { id:'paul',      name:'Paul Corbett',     ini:'PC', role:'Director',   rate:100, col:'#6b6e7a', elevated:true  },
+  { id:'danielle',  name:'Danielle',         ini:'DA', role:'BD Manager', rate: 75, col:'#2d7a4f', elevated:true  },
+  { id:'danny',     name:'Danny Higham',     ini:'DH', role:'CAD/3D',     rate: 65, col:'#b85c00', elevated:false },
+  { id:'abdullah',  name:'Abdullah',         ini:'AB', role:'Apprentice', rate: 75, col:'#1d4ed8', elevated:false },
+  { id:'adam',      name:'Adam',             ini:'AD', role:'Apprentice', rate: 75, col:'#0369a1', elevated:false },
+  { id:'charlotte', name:'Charlotte',        ini:'CL', role:'Apprentice', rate: 75, col:'#7c3aed', elevated:false },
+  { id:'korben',    name:'Korben',           ini:'KO', role:'Apprentice', rate: 75, col:'#be185d', elevated:false },
+];
+
+const PROJECTS = [
+  { ref:'3299', name:'Aintree Weighing Room',          client:'Jockey Club',      budget:8500,  burned:1200  },
+  { ref:'3298', name:'Uttoxeter Weighing Room',        client:'Jockey Club',      budget:7200,  burned:6800  },
+  { ref:'3296', name:'Scours Lane Reading',            client:'Confidential',     budget:12000, burned:9600  },
+  { ref:'3295', name:'Newcastle Racecourse',           client:'Jockey Club',      budget:6500,  burned:1800  },
+  { ref:'3293', name:'Withybush Hospital',             client:'NHS Wales',        budget:18000, burned:7200  },
+  { ref:'3291', name:'St Germain St',                  client:'Private',          budget:4500,  burned:4100  },
+  { ref:'3287', name:'Chiswick Storage',               client:'Confidential',     budget:9000,  burned:2700  },
+  { ref:'3284', name:'Red Rose Furnishings Blackburn', client:'Red Rose Group',   budget:5500,  burned:1100  },
+  { ref:'3282', name:'Rise Park',                      client:'Confidential',     budget:7800,  burned:3900  },
+  { ref:'3278', name:'Angel Gate',                     client:'MCL Developments', budget:22000, burned:14300 },
+  { ref:'3262', name:'Ipsen UK (Wrexham)',              client:'Ipsen Biopharm',   budget:16000, burned:11200 },
+  { ref:'3260', name:'Dawley Leisure Centre',          client:'Confidential',     budget:9500,  burned:4750  },
+];
+
+const ACTS_ALL = [
+  'Design — Electrical','Design — Mechanical','Design — Public Health',
+  'Site Survey','Client Meetings','Coordination / Correspondence',
+  'Report Writing','Calculations','CAD / Drawing',
+  'EV Infrastructure','Healthcare Electrical (HTM 06-01)',
+  'BD / Marketing','Admin / Operations','Training',
+];
+const ACTS_STD = [
+  'Design — Electrical','Design — Mechanical','Design — Public Health',
+  'Site Survey','Coordination / Correspondence','Report Writing',
+  'Calculations','CAD / Drawing','EV Infrastructure',
+  'Healthcare Electrical (HTM 06-01)','Admin / Operations','Training',
+];
+
+const PIPE_SEED = [
+  { id:1, client:'Stoke City FC',      desc:'EV charging infrastructure', stage:'Enquiry',       fee:14000 },
+  { id:2, client:'Salford Royal NHS',  desc:'HTM 06-01 electrical audit', stage:'Proposal Sent', fee:22000 },
+  { id:3, client:'Angel Gate Phase 2', desc:'MEP full service',           stage:'Shortlisted',   fee:38000 },
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let user     = null;
+
+function lsGet(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e) { return fallback; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+}
+
+let entries  = lsGet('mbs4_time', []);
+let pipeline = lsGet('mbs4_pipe', JSON.parse(JSON.stringify(PIPE_SEED)));
+let projects = lsGet('mbs4_proj', JSON.parse(JSON.stringify(PROJECTS)));
+let pipId    = Math.max(0, ...pipeline.map(p => p.id)) + 1;
+
+function persist() {
+  lsSet('mbs4_time', entries);
+  lsSet('mbs4_pipe', pipeline);
+  lsSet('mbs4_proj', projects);
+}
+
+// ═══════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════
+let selId = null;
+
+function buildGrid() {
+  const g = document.getElementById('pgrid');
+  g.innerHTML = '';
+  PEOPLE.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'pbtn';
+    b.innerHTML = `<div class="pav" style="background:${p.col}">${p.ini}</div><div class="pname">${p.name.split(' ')[0]}</div><div class="pdot"></div>`;
+    b.onclick = () => {
+      document.querySelectorAll('.pbtn').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel');
+      selId = p.id;
+      document.getElementById('lbtn').classList.add('ready');
+    };
+    g.appendChild(b);
+  });
+}
+
+function doLogin() {
+  if (!selId) return;
+  user = PEOPLE.find(p => p.id === selId);
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('on');
+  initApp();
+}
+
+function showLogin() {
+  selId = null; user = null;
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.querySelectorAll('.pbtn').forEach(b => b.classList.remove('sel'));
+  document.getElementById('lbtn').classList.remove('ready');
+  // reset to dashboard
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.getElementById('view-dashboard').classList.add('on');
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function initApp() {
+  // Topbar
+  const av = document.getElementById('tav');
+  av.textContent = user.ini;
+  av.style.background = user.col;
+  document.getElementById('tname').textContent = user.name;
+
+  // Show/hide elevated sections
+  const show = user.elevated;
+  ['ni-pipeline','ssec-director','ssec-create','sc-risk','sc-miss','proj-add-btn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = show ? '' : 'none';
+  });
+
+  // Greeting
+  const h = new Date().getHours();
+  document.getElementById('greeting').textContent =
+    `${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, ${user.name.split(' ')[0]}`;
+  document.getElementById('gdate').textContent =
+    new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  // Build forms
+  buildLogForm();
+  buildDropdown('rp-proj', projects.map(p => ({ val:p.ref, lbl:`${p.ref} — ${p.name}` })));
+
+  // Default dates
+  setVal('lt-date', td());
+  setVal('rp-from', weekMon());
+  setVal('rp-to',   td());
+
+  renderAll();
+}
+
+// ═══════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════
+function nav(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  const v = document.getElementById('view-' + id);
+  if (v) v.classList.add('on');
+  if (btn) btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════
+function td()      { return new Date().toISOString().split('T')[0]; }
+function weekMon() {
+  const d = new Date(); d.setHours(0,0,0,0);
+  const day = d.getDay();
+  d.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
+  return d.toISOString().split('T')[0];
+}
+function weekEntries() {
+  const mon = new Date(weekMon());
+  return entries.filter(e => new Date(e.date) >= mon);
+}
+function fmtD(d) { return new Date(d).toLocaleDateString('en-GB', { day:'numeric', month:'short' }); }
+function fmtP(n) { return '£' + Math.round(n).toLocaleString('en-GB'); }
+function setVal(id, v) { const el = document.getElementById(id); if (el) el.value = v; }
+function getVal(id)    { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function setHTML(id,h) { const el = document.getElementById(id); if (el) el.innerHTML = h; }
+function noRow(c,m)    { return `<tr><td colspan="${c}" style="color:var(--g400);text-align:center;padding:20px">${m}</td></tr>`; }
+function flash(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = 'inline';
+  setTimeout(() => el.style.display = 'none', 2500);
+}
+function personRate(pid) {
+  const p = PEOPLE.find(x => x.id === pid);
+  return p ? p.rate : 0;
+}
+function buildDropdown(selId, opts) {
+  const sel = document.getElementById(selId);
+  if (!sel) return;
+  sel.innerHTML = opts.map(o => `<option value="${o.val}">${o.lbl}</option>`).join('');
+}
+
+// ═══════════════════════════════════════
+// LOG TIME FORM
+// ═══════════════════════════════════════
+function buildLogForm() {
+  // Person
+  const psel  = document.getElementById('lt-person');
+  const pwrap = document.getElementById('lt-person-wrap');
+  psel.innerHTML = '';
+  if (user.elevated) {
+    PEOPLE.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id; o.textContent = p.name;
+      psel.appendChild(o);
+    });
+    psel.value = user.id;
+    pwrap.style.display = '';
+  } else {
+    const o = document.createElement('option');
+    o.value = user.id; o.textContent = user.name;
+    psel.appendChild(o);
+    pwrap.style.display = 'none';
+  }
+
+  // Projects
+  buildDropdown('lt-proj', projects.map(p => ({ val:p.ref, lbl:`${p.ref} — ${p.name}` })));
+
+  // Activities
+  const asel = document.getElementById('lt-act');
+  asel.innerHTML = '';
+  (user.elevated ? ACTS_ALL : ACTS_STD).forEach(a => {
+    const o = document.createElement('option');
+    o.value = a; o.textContent = a;
+    asel.appendChild(o);
+  });
+}
+
+function saveEntry() {
+  const pid  = document.getElementById('lt-person') ? document.getElementById('lt-person').value : user.id;
+  const pobj = PEOPLE.find(p => p.id === pid);
+  if (!pobj) { alert('Unknown person.'); return; }
+  const ref  = getVal('lt-proj');
+  const proj = projects.find(p => p.ref === ref);
+  if (!proj) { alert('Select a project.'); return; }
+  const hrs  = parseFloat(document.getElementById('lt-hrs').value);
+  if (!hrs || hrs <= 0) { alert('Enter valid hours.'); return; }
+
+  entries.push({
+    id:         Date.now(),
+    date:       getVal('lt-date') || td(),
+    personId:   pid,
+    personName: pobj.name,
+    projRef:    ref,
+    projName:   proj.name,
+    activity:   getVal('lt-act'),
+    hours:      hrs,
+    notes:      getVal('lt-notes'),
+    rate:       pobj.rate,
+  });
+  persist();
+  setVal('lt-hrs',   '');
+  setVal('lt-notes', '');
+  flash('lt-ok');
+  renderAll();
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  persist();
+  renderAll();
+}
+
+// ═══════════════════════════════════════
+// RENDERS
+// ═══════════════════════════════════════
+function renderAll() {
+  renderDash(); renderLog(); renderMyHours();
+  renderProjects(); renderPipeline(); renderPeople(); renderAlerts();
+}
+
+function renderDash() {
+  const wk   = weekEntries();
+  const mine = wk.filter(e => e.personId === user.id);
+  setHTML("s-proj", projects.length);
+  setHTML('s-hrs',  mine.reduce((s,e)=>s+e.hours,0).toFixed(1));
+
+  if (user.elevated) {
+    const atRisk = projects.filter(p => {
+      const b = p.burned + wk.filter(e=>e.projRef===p.ref).reduce((s,e)=>s+e.hours*personRate(e.personId),0);
+      return b/p.budget >= 0.9;
+    }).length;
+    const missing = PEOPLE.filter(p => wk.filter(e=>e.personId===p.id).reduce((s,e)=>s+e.hours,0) === 0).length;
+    setHTML('s-risk', atRisk);
+    setHTML('s-miss', missing);
+  }
+
+  const recent = [...entries].sort((a,b)=>b.id-a.id).slice(0,8);
+  setHTML('act-tbody', recent.length ? recent.map(e=>`
+    <tr>
+      <td>${fmtD(e.date)}</td>
+      <td>${e.personName.split(' ')[0]}</td>
+      <td><span style="font-family:var(--mono);font-size:11px;color:var(--g600)">${e.projRef}</span> ${e.projName}</td>
+      <td style="color:var(--g600)">${e.activity}</td>
+      <td style="font-weight:500">${e.hours.toFixed(1)}</td>
+    </tr>`).join('') : noRow(5,'No entries yet'));
+}
+
+function renderLog() {
+  const wk  = weekEntries();
+  const vis = user.elevated ? wk : wk.filter(e => e.personId === user.id);
+  setHTML('log-tbody', vis.length ? [...vis].sort((a,b)=>b.id-a.id).map(e=>`
+    <tr>
+      <td>${fmtD(e.date)}</td>
+      <td>${e.personName.split(' ')[0]}</td>
+      <td><span style="font-family:var(--mono);font-size:11px;color:var(--g600)">${e.projRef}</span> ${e.projName}</td>
+      <td>${e.activity}</td>
+      <td>${e.hours.toFixed(1)}</td>
+      <td style="color:var(--g600);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.notes||'—'}</td>
+      <td><button class="btn btn-s btn-sm" onclick="deleteEntry(${e.id})">✕</button></td>
+    </tr>`).join('') : noRow(7,'No entries this week'));
+}
+
+function renderMyHours() {
+  const wk  = weekEntries().filter(e => e.personId === user.id);
+  const tot = wk.reduce((s,e)=>s+e.hours,0);
+  setHTML('mh-tot', tot.toFixed(1));
+  setHTML('mh-ch',  tot.toFixed(1));
+  setHTML('mh-val', fmtP(tot * user.rate));
+  setHTML('mh-sub', `Week of ${new Date(weekMon()).toLocaleDateString('en-GB',{day:'numeric',month:'long'})} — ${user.name}`);
+  setHTML('mh-tbody', wk.length ? wk.map(e=>`
+    <tr>
+      <td><span style="font-family:var(--mono);font-size:11px;color:var(--g600)">${e.projRef}</span> ${e.projName}</td>
+      <td>${e.activity}</td>
+      <td style="font-weight:500">${e.hours.toFixed(1)}</td>
+      <td style="color:var(--purple);font-weight:500">${fmtP(e.hours*user.rate)}</td>
+      <td style="color:var(--g600)">${e.notes||'—'}</td>
+    </tr>`).join('') : noRow(5,'No hours logged this week'));
+}
+
+function renderProjects() {
+  const wk = weekEntries();
+  if (user.elevated) {
+    setHTML('proj-thead', '<tr><th>Ref</th><th>Project</th><th>Client</th><th>Budget</th><th>Burned</th><th>Remaining</th><th>RAG</th><th>Progress</th></tr>');
+    setHTML('proj-tbody', projects.map(p => {
+      const extra  = wk.filter(e=>e.projRef===p.ref).reduce((s,e)=>s+e.hours*personRate(e.personId),0);
+      const burned = p.burned + extra;
+      const pct    = burned / p.budget;
+      const rem    = p.budget - burned;
+      const rag    = pct<.7?'g':pct<.9?'a':'r';
+      return `<tr>
+        <td style="font-family:var(--mono);font-size:12px;color:var(--g600)">${p.ref}</td>
+        <td style="font-weight:500">${p.name}</td>
+        <td style="color:var(--g600)">${p.client}</td>
+        <td>${fmtP(p.budget)}</td>
+        <td>${fmtP(burned)}</td>
+        <td style="font-weight:500;color:${rem<0?'var(--red)':'inherit'}">${fmtP(rem)}</td>
+        <td><span class="rag rag-${rag}">${rag==='g'?'On Track':rag==='a'?'Warning':'At Risk'}</span></td>
+        <td style="min-width:85px">
+          <div class="pw"><div class="pb" style="background:${rag==='r'?'var(--red)':rag==='a'?'#f59e0b':'var(--purple)'};width:${Math.min(pct*100,100).toFixed(0)}%"></div></div>
+          <div style="font-size:10px;color:var(--g400);margin-top:2px">${(pct*100).toFixed(0)}%</div>
+        </td></tr>`;
+    }).join(''));
+  } else {
+    setHTML('proj-thead', '<tr><th>Ref</th><th>Project</th><th>Client</th></tr>');
+    setHTML('proj-tbody', projects.map(p => `
+      <tr>
+        <td style="font-family:var(--mono);font-size:12px;color:var(--g600)">${p.ref}</td>
+        <td style="font-weight:500">${p.name}</td>
+        <td style="color:var(--g600)">${p.client}</td>
+      </tr>`).join(''));
+  }
+}
+
+function toggleAddProject(show) {
+  const card = document.getElementById('proj-add-card');
+  if (card) card.style.display = show ? '' : 'none';
+  if (!show) ['ap-ref','ap-name','ap-client','ap-budget'].forEach(id => setVal(id,''));
+}
+
+function addProject() {
+  const ref    = getVal('ap-ref');
+  const name   = getVal('ap-name');
+  const client = getVal('ap-client');
+  const budget = parseFloat(document.getElementById('ap-budget').value) || 0;
+  if (!ref || !name) { alert('Project ref and name are required.'); return; }
+  if (projects.find(p => p.ref === ref)) { alert(`Project ref ${ref} already exists.`); return; }
+  projects.push({ ref, name, client, budget, burned: 0 });
+  persist();
+  buildDropdown('lt-proj', projects.map(p => ({ val:p.ref, lbl:`${p.ref} — ${p.name}` })));
+  buildDropdown('rp-proj', projects.map(p => ({ val:p.ref, lbl:`${p.ref} — ${p.name}` })));
+  toggleAddProject(false);
+  flash('ap-ok');
+  renderProjects();
+}
+
+function renderPipeline() {
+  const cols = document.getElementById('pipe-cols');
+  if (!cols) return;
+  cols.innerHTML = '';
+  ['Enquiry','Proposal Sent','Shortlisted','Awarded'].forEach(stage => {
+    const items = pipeline.filter(i => i.stage === stage);
+    const tot   = items.reduce((s,i)=>s+i.fee,0);
+    const col   = document.createElement('div');
+    col.className = 'pipe-col';
+    col.innerHTML =
+      `<div class="pipe-hd">${stage} <span style="color:var(--g400);font-weight:400">${items.length} · ${fmtP(tot)}</span></div>` +
+      items.map(i=>`<div class="pc-card"><div class="pc-cl">${i.client}</div><div class="pc-dc">${i.desc}</div><div class="pc-fe">${fmtP(i.fee)}</div></div>`).join('');
+    cols.appendChild(col);
+  });
+}
+
+function addPip() {
+  const cl = getVal('pip-cl');
+  if (!cl) { alert('Client name required.'); return; }
+  pipeline.push({ id:pipId++, client:cl, desc:getVal('pip-dc'), stage:getVal('pip-st'), fee:parseFloat(document.getElementById('pip-fe').value)||0 });
+  persist();
+  setVal('pip-cl',''); setVal('pip-dc',''); setVal('pip-fe','');
+  renderPipeline();
+}
+
+function renderPeople() {
+  const wk = weekEntries();
+  setHTML('ppl-tbody', PEOPLE.map(p => {
+    const hrs = wk.filter(e=>e.personId===p.id).reduce((s,e)=>s+e.hours,0);
+    return `<tr>
+      <td><span style="display:inline-flex;align-items:center;gap:8px">
+        <span style="width:26px;height:26px;border-radius:50%;background:${p.col};display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:white">${p.ini}</span>
+        ${p.name}</span></td>
+      <td style="color:var(--g600)">${p.role}</td>
+      <td style="font-family:var(--mono);font-size:12px">${fmtP(p.rate)}/hr</td>
+      <td style="font-weight:500">${hrs.toFixed(1)}</td>
+      <td style="color:var(--purple);font-weight:500">${fmtP(hrs*p.rate)}</td>
+      <td>${hrs>0?'<span class="rag rag-g">✓ Logged</span>':'<span class="rag rag-r">Missing</span>'}</td>
+    </tr>`;
+  }).join(''));
+}
+
+function renderAlerts() {
+  const wk   = weekEntries();
+  const list = [];
+  PEOPLE.forEach(p => {
+    if (wk.filter(e=>e.personId===p.id).reduce((s,e)=>s+e.hours,0) === 0)
+      list.push({ t:'r', msg:`${p.name} — no timesheet entries this week`, sub:p.role });
+  });
+  projects.forEach(p => {
+    const extra = wk.filter(e=>e.projRef===p.ref).reduce((s,e)=>s+e.hours*personRate(e.personId),0);
+    const pct   = (p.burned+extra)/p.budget;
+    if      (pct >= 1)   list.push({ t:'r', msg:`${p.name} (${p.ref}) — budget exceeded`,                 sub:'Raise SCN or contact Bevis' });
+    else if (pct >= 0.9) list.push({ t:'a', msg:`${p.name} (${p.ref}) — ${(pct*100).toFixed(0)}% of budget used`, sub:'Review before issuing further work' });
+  });
+
+  const badge = document.getElementById('abadge');
+  if (badge) { badge.textContent = list.length; badge.style.display = list.length ? '' : 'none'; }
+
+  setHTML('alerts-cb', list.length
+    ? list.map(a=>`<div class="al"><div class="adot ${a.t}"></div><div class="atxt"><p>${a.msg}</p><span>${a.sub}</span></div></div>`).join('')
+    : '<p style="color:var(--g400);text-align:center;padding:16px">No active alerts</p>');
+}
+
+// ═══════════════════════════════════════
+// CREATE DOCS
+// ═══════════════════════════════════════
+function saveEnquiry() {
+  const cl = getVal('enq-cl');
+  const pn = getVal('enq-pn');
+  if (!cl || !pn) { alert('Client name and project name are required.'); return; }
+  pipeline.push({
+    id:     pipId++,
+    client: cl,
+    desc:   pn,
+    stage:  'Enquiry',
+    fee:    parseFloat(document.getElementById('enq-fee').value) || 0,
+  });
+  persist();
+  renderPipeline();
+  flash('enq-ok');
+  ['enq-cl','enq-cn','enq-pn','enq-ref','enq-brief','enq-fee','enq-prob'].forEach(id => setVal(id,''));
+}
+
+function copyProposal() {
+  const dir = document.getElementById('pr-dir');
+  const dirName = dir ? (dir.value === 'bevis' ? 'Bevis Mulholland' : 'Paul Corbett') : '';
+  const txt = [
+    'MBS FEE PROPOSAL BRIEF — please run Skill 01 (mbs-proposal-and-fee)',
+    '',
+    `Client: ${getVal('pr-cl')}`,
+    `Addressed to: ${getVal('pr-to')}`,
+    `Project: ${getVal('pr-pn')}`,
+    `Proposal ref: ${getVal('pr-ref')}`,
+    `Disciplines: ${getVal('pr-disc')}`,
+    `RIBA stages: ${getVal('pr-stages')}`,
+    `Lump sum fee: £${getVal('pr-fee')}`,
+    `Lead director: ${dirName}`,
+    `Scope notes: ${getVal('pr-scope')}`,
+    '',
+    'Please produce a full MBS-branded fee proposal document using the standard template.',
+  ].join('\n');
+  copyText(txt, 'pr-ok');
+}
+
+function copyReport() {
+  const ref  = getVal('rp-proj');
+  const proj = projects.find(p => p.ref === ref);
+  const auth = document.getElementById('rp-auth');
+  const txt = [
+    'MBS PROJECT REPORT BRIEF — please run Skill 03 (mbs-project-report)',
+    '',
+    `Project ref: ${ref}`,
+    `Project name: ${proj ? proj.name : ''}`,
+    `Client: ${proj ? proj.client : ''}`,
+    `Report type: ${getVal('rp-type')}`,
+    `Period: ${getVal('rp-from')} to ${getVal('rp-to')}`,
+    `Author: ${auth ? auth.options[auth.selectedIndex].text : ''}`,
+    '',
+    'Work completed this period:',
+    getVal('rp-done'),
+    '',
+    'Outstanding / next actions:',
+    getVal('rp-next'),
+    '',
+    'Information required from client:',
+    getVal('rp-info'),
+    '',
+    'Please produce a formatted MBS project progress report.',
+  ].join('\n');
+  copyText(txt, 'rp-ok');
+}
+
+function copyText(txt, flashId) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).then(() => flash(flashId)).catch(() => fallbackCopy(txt, flashId));
+  } else {
+    fallbackCopy(txt, flashId);
+  }
+}
+
+function fallbackCopy(txt, flashId) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); flash(flashId); } catch(e) { prompt('Copy this text:', txt); }
+  document.body.removeChild(ta);
+}
+
+// ═══════════════════════════════════════
+// CSV EXPORT
+// ═══════════════════════════════════════
+function exportCSV() {
+  const wk  = weekEntries();
+  const vis = user.elevated ? wk : wk.filter(e => e.personId === user.id);
+  const hdr = 'Date,Person,Project Ref,Project Name,Activity,Hours,Rate,Value,Notes';
+  const rows = vis.map(e => `${e.date},${e.personName},${e.projRef},"${e.projName}",${e.activity},${e.hours},${e.rate},${(e.hours*e.rate).toFixed(2)},"${e.notes||''}"`);
+  const blob = new Blob([[hdr,...rows].join('\n')], { type:'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `MBS-timesheets-${td()}.csv`;
+  a.click();
+}
+
+// ═══════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════
+buildGrid();
+</script>
+</body>
+</html>
